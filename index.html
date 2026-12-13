@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-lumen'; style-src 'unsafe-inline'; img-src data: https://www.google.com https://*.gstatic.com; connect-src https://generativelanguage.googleapis.com https://en.wikipedia.org; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>Lumen</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%234c6ef5'/%3E%3Cstop offset='1' stop-color='%23ae3ec9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='13' fill='url(%23g)'/%3E%3C/svg%3E">
+<script nonce="lumen">
+(function () {
+  var t = 'auto';
+  try { t = JSON.parse(localStorage.getItem('lumen.theme')) || 'auto'; } catch (e) {}
+  var dark = t === 'dark' || (t === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+})();
+</script>
+<style>
+:root{--bg:#fff;--fg:#1f1f1f;--muted:#5f6368;--line:#e2e4e9;--card:#f6f7f9;--hover:#eef0f3;--accent:#3b5bdb;--accent2:#9c36b5;--link:#1a0dab;--url:#1e7e34;--danger:#c5221f;--ring:rgba(59,91,219,.35);--shadow:0 2px 10px rgba(32,33,36,.12)}
+[data-theme=dark]{--bg:#131314;--fg:#e6e6e6;--muted:#9aa0a6;--line:#35373b;--card:#1d1e20;--hover:#28292c;--accent:#91a7ff;--accent2:#e599f7;--link:#a5b8ff;--url:#8ce99a;--danger:#ff8787;--ring:rgba(145,167,255,.4);--shadow:0 2px 10px rgba(0,0,0,.45)}
+html{color-scheme:light}
+[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;background:var(--bg);color:var(--fg);-webkit-text-size-adjust:100%}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+.small{font-size:.85rem}
+.muted{color:var(--muted)}
+svg{display:block}
+
+/* header + search box */
+#top{display:flex;align-items:center;gap:16px;padding:14px 20px;background:var(--bg);position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
+#logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:1.3rem;letter-spacing:-.02em;color:var(--fg);flex:none}
+#logo:hover{text-decoration:none}
+.dot{width:.9em;height:.9em;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));flex:none}
+#search{position:relative;flex:1;max-width:690px}
+.box{display:flex;align-items:center;height:46px;padding:0 6px 0 16px;border:1px solid var(--line);border-radius:24px;background:var(--bg);transition:box-shadow .15s,border-color .15s}
+.box:hover,.box:focus-within{box-shadow:var(--shadow);border-color:transparent}
+.box .ico{width:18px;height:18px;color:var(--muted);flex:none}
+#q{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;padding:0 10px;font-size:1rem}
+#q::-webkit-search-cancel-button{cursor:pointer}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;flex:none;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer}
+.icon-btn:hover{background:var(--hover);color:var(--fg)}
+.icon-btn svg{width:20px;height:20px}
+.tools{display:flex;gap:2px;margin-left:auto;flex:none}
+#suggest{position:absolute;left:0;right:0;top:50px;margin:0;padding:6px 0;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);z-index:6;max-height:60vh;overflow:auto}
+#suggest li{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 16px;cursor:pointer}
+#suggest li svg{width:16px;height:16px;color:var(--muted);flex:none}
+#suggest li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#suggest li.on,#suggest li:hover{background:var(--hover)}
+#suggest .del{width:30px;height:30px}
+
+/* home layout */
+body.home #top{flex-direction:column;justify-content:center;border-bottom:0;padding-top:max(16vh,40px);position:static}
+body.home #logo{font-size:2.8rem;gap:12px}
+body.home #search{width:100%;max-width:600px}
+body.home .tools{position:absolute;top:12px;right:14px}
+body:not(.home) .home-only{display:none}
+#hint{max-width:680px;margin:18px auto 0;padding:0 20px;text-align:center}
+#hint p{margin:0 0 14px}
+.tips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+
+/* chips + buttons */
+.chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:5px 12px;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--fg);font-size:.85rem;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip:hover{background:var(--hover);text-decoration:none}
+.chip img{width:14px;height:14px;border-radius:3px;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{padding:7px 16px;border:1px solid var(--line);border-radius:18px;background:var(--accent);border-color:var(--accent);color:#fff;cursor:pointer;font-size:.9rem;font-weight:500}
+[data-theme=dark] .btn{color:#111}
+.btn.ghost{background:transparent;color:var(--fg);border-color:var(--line)}
+.btn.ghost:hover{background:var(--hover)}
+.btn:disabled{opacity:.5;cursor:default}
+.link-btn{border:0;background:none;padding:0;color:var(--link);cursor:pointer;font-weight:600}
+.link-btn:hover{text-decoration:underline}
+
+/* results */
+#results{max-width:720px;padding:20px 20px 60px;margin-left:max(20px,calc((100vw - 1100px)/2))}
+.card{border:1px solid var(--line);border-radius:18px;padding:18px 20px;background:var(--card);margin-bottom:22px}
+.ai-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;min-height:32px}
+.ai-head b{font-size:.95rem}
+.spark{width:22px;height:22px;flex:none}
+.grow{flex:1}
+.act{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:var(--muted);font-size:.85rem;padding:5px 10px;border-radius:14px;cursor:pointer}
+.act:hover{background:var(--hover);color:var(--fg)}
+.act svg{width:16px;height:16px}
+.md{overflow-wrap:anywhere}
+.md>:first-child{margin-top:0}
+.md>:last-child{margin-bottom:0}
+.md p{margin:0 0 .7em}
+.md ul,.md ol{margin:0 0 .7em;padding-left:1.4em}
+.md li{margin:.2em 0}
+.md h3,.md h4,.md h5,.md h6{margin:1em 0 .4em;font-size:1rem}
+.md code{font:.88em ui-monospace,Menlo,Consolas,monospace;background:var(--hover);padding:.1em .35em;border-radius:5px}
+.md pre{background:var(--hover);padding:12px 14px;border-radius:10px;overflow:auto;margin:0 0 .7em}
+.md pre code{background:none;padding:0}
+.md blockquote{margin:0 0 .7em;padding-left:12px;border-left:3px solid var(--line);color:var(--muted)}
+.md hr{border:0;border-top:1px solid var(--line);margin:1em 0}
+.tbl{overflow:auto;margin:0 0 .7em}
+.md table{border-collapse:collapse;font-size:.92rem}
+.md th,.md td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+.md th{background:var(--hover)}
+.skel{display:grid;gap:10px;padding:4px 0}
+.skel i{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--hover) 25%,var(--line) 50%,var(--hover) 75%);background-size:300% 100%;animation:sh 1.3s linear infinite}
+.skel i:nth-child(2){width:92%}.skel i:nth-child(3){width:64%}
+@keyframes sh{from{background-position:100% 0}to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.skel i{animation:none}.box{transition:none}}
+.err{color:var(--danger)}
+.err .btn{margin-top:10px}
+#ai-note{margin-top:10px}
+#gsearch:not(:empty){margin-top:12px}
+.fq{margin:18px 0 8px;font-weight:600;padding-top:14px;border-top:1px solid var(--line)}
+.fa-wrap .act{margin-top:6px;margin-left:-10px}
+#follow{display:flex;align-items:center;margin-top:16px;border:1px solid var(--line);border-radius:22px;background:var(--bg);padding:0 4px 0 14px;height:44px}
+#follow:focus-within{border-color:var(--accent)}
+#fq{flex:1;min-width:0;border:0;outline:0;background:transparent;height:100%}
+.instant .i-sub{color:var(--muted);font-size:.95rem}
+.instant .i-val{font-size:2rem;font-weight:600;line-height:1.25;margin:4px 0;overflow-wrap:anywhere}
+.instant .i-extra{margin-top:2px}
+.i-actions{display:flex;gap:4px;margin:10px 0 0 -10px}
+.sect{font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 10px}
+#web-list{list-style:none;margin:0;padding:0}
+#web-list li{margin:0 0 22px}
+.site{display:flex;align-items:center;gap:8px;color:var(--fg);font-size:.85rem}
+.site img{width:18px;height:18px;border-radius:50%;background:var(--hover);flex:none}
+.site span{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#web-list h3{margin:2px 0 3px;font-size:1.2rem;font-weight:500;line-height:1.3}
+#web-list a:hover h3{text-decoration:underline}
+#web-list a:hover{text-decoration:none}
+#web-list p{margin:0;color:var(--muted);font-size:.92rem}
+#elsewhere{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px}
+#elsewhere>span{color:var(--muted);font-size:.85rem;margin-right:2px}
+.foot{margin-top:30px}
+
+/* timer dock */
+#dock{position:fixed;right:16px;bottom:16px;display:grid;gap:8px;z-index:8}
+.timer{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;border:1px solid var(--line);border-radius:22px;background:var(--bg);box-shadow:var(--shadow)}
+.timer .t-time{font-variant-numeric:tabular-nums;font-weight:600;min-width:4.2em}
+.timer .t-label{color:var(--muted);font-size:.8rem;max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.timer.done{border-color:var(--accent);animation:pulse 1s ease-in-out infinite alternate}
+@keyframes pulse{from{box-shadow:0 0 0 0 var(--ring)}to{box-shadow:0 0 0 6px var(--ring)}}
+@media (prefers-reduced-motion:reduce){.timer.done{animation:none}}
+
+/* settings */
+dialog{width:min(480px,calc(100vw - 32px));border:1px solid var(--line);border-radius:20px;padding:22px 24px;background:var(--bg);color:var(--fg);box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+dialog h2{margin:0 0 16px;font-size:1.2rem}
+dialog label.field{display:block;font-weight:600;margin-bottom:6px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row input[type=password],.row input[type=text]{flex:1;min-width:0;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.row input:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+dialog p{margin:8px 0 12px}
+.check{display:flex;gap:10px;align-items:flex-start;margin:16px 0 0;cursor:pointer}
+.check input{margin-top:5px;accent-color:var(--accent)}
+.sep{border:0;border-top:1px solid var(--line);margin:18px 0 0}
+.end{display:flex;justify-content:flex-end;margin-top:20px}
+#key-status.ok{color:var(--url)}
+#key-status.bad{color:var(--danger)}
+
+@media (max-width:640px){
+  #top{flex-wrap:wrap;gap:10px;padding:10px 12px}
+  body:not(.home) #search{order:3;flex-basis:100%}
+  #results{padding:16px 12px 60px;margin:0}
+  .card{padding:16px}
+  body.home #logo{font-size:2.2rem}
+}
+</style>
+</head>
+<body class="home">
+<header id="top">
+  <a id="logo" href="#" aria-label="Lumen home"><span class="dot"></span>Lumen</a>
+  <form id="search" role="search" autocomplete="off">
+    <div class="box">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Search or ask anything" aria-label="Search" role="combobox" aria-autocomplete="list" aria-controls="suggest" aria-expanded="false" autocomplete="off" spellcheck="false" enterkeyhint="search" autofocus>
+      <button type="submit" class="icon-btn" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+    <ul id="suggest" role="listbox" aria-label="Recent searches" hidden></ul>
+  </form>
+  <div class="tools">
+    <button type="button" id="theme" class="icon-btn"></button>
+    <button type="button" id="open-settings" class="icon-btn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
+</header>
+
+<section id="hint" class="home-only"></section>
+
+<main id="results" hidden>
+  <div id="instant"></div>
+  <article id="ai" class="card" hidden aria-live="polite">
+    <div class="ai-head">
+      <svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4c6ef5"/><stop offset="1" stop-color="#ae3ec9"/></linearGradient></defs><path fill="url(#sg)" d="M12 2c.6 4.8 2.9 7.4 8 8-5.1.6-7.4 3.2-8 8-.6-4.8-2.9-7.4-8-8 5.1-.6 7.4-3.2 8-8zm7 13c.3 2.2 1.2 3.4 3 3.7-1.8.3-2.7 1.5-3 3.3-.3-1.8-1.2-3-3-3.3 1.8-.3 2.7-1.5 3-3.7z"/></svg>
+      <b>AI Overview</b>
+      <span id="ai-model" class="small muted"></span>
+      <span class="grow"></span>
+      <span id="ai-actions"></span>
+    </div>
+    <div id="ai-body" class="md"></div>
+    <div id="ai-note" class="small muted" hidden></div>
+    <div id="sources" class="chips" hidden></div>
+    <div id="gsearch"></div>
+    <div id="thread"></div>
+    <form id="follow" autocomplete="off" hidden>
+      <input id="fq" placeholder="Ask a follow-up" aria-label="Ask a follow-up" enterkeyhint="send" autocomplete="off">
+      <button type="submit" class="icon-btn" aria-label="Send follow-up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+    </form>
+  </article>
+  <section id="web" hidden>
+    <h2 class="sect">Wikipedia results</h2>
+    <ol id="web-list"></ol>
+  </section>
+  <nav id="elsewhere" aria-label="Search on other sites"></nav>
+  <p class="foot small muted">AI answers can be wrong. Check the sources for anything important.</p>
+</main>
+
+<div id="dock" aria-live="polite"></div>
+
+<dialog id="settings" aria-labelledby="set-title">
+  <h2 id="set-title">Settings</h2>
+  <label class="field" for="key">Gemini API key</label>
+  <div class="row">
+    <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your key here">
+    <button type="button" id="key-show" class="btn ghost">Show</button>
+  </div>
+  <p class="small muted">Get a free key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a>. The key is saved only in this browser and is sent only to Google.</p>
+  <div class="row">
+    <button type="button" id="key-save" class="btn">Save key</button>
+    <button type="button" id="key-remove" class="btn ghost">Remove key</button>
+    <span id="key-status" class="small" role="status"></span>
+  </div>
+  <hr class="sep">
+  <label class="check"><input type="checkbox" id="ground"><span>Live Google Search<br><span class="small muted">Needs billing turned on for your key. Free keys use Wikipedia for facts instead.</span></span></label>
+  <label class="check"><input type="checkbox" id="save-hist"><span>Save my search history on this device</span></label>
+  <div class="row" style="margin-top:12px"><button type="button" id="hist-clear" class="btn ghost">Clear history</button><span id="hist-status" class="small muted" role="status"></span></div>
+  <div class="end"><button type="button" id="set-done" class="btn">Done</button></div>
+</dialog>
+
+<noscript><p style="text-align:center">Lumen needs JavaScript turned on.</p></noscript>
+
+<script nonce="lumen">
+'use strict';
+/* ==CORE-START== (no DOM use in this part, so tests can run it in Node) */
+var GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta';
+/* First model is used first. The next ones are used when a model is busy, over its free limit or removed. */
+var MODELS = ['gemini-4-hydrogen', 'gemini-flash-latest', 'gemini-3.5-flash-lite'];
+var RETRYABLE = [404, 429, 500, 502, 503, 504, 'timeout'];
+
+function ApiError(status, message) {
+  var e = new Error(message || ('Error ' + status));
+  e.name = 'ApiError';
+  e.status = status;
+  return e;
+}
+
+/* Reads a server-sent-events stream and calls onEvent with each parsed JSON event. */
+async function readSSE(body, onEvent, onChunk) {
+  var reader = body.getReader();
+  var dec = new TextDecoder();
+  var buf = '', data = [];
+  function flush() {
+    if (!data.length) return;
+    var s = data.join('\n');
+    data = [];
+    if (s.trim()) onEvent(JSON.parse(s));
+  }
+  for (;;) {
+    var r = await reader.read();
+    if (onChunk) onChunk();
+    buf += r.done ? dec.decode() : dec.decode(r.value, { stream: true });
+    var lines = buf.split(/\r?\n/);
+    buf = r.done ? '' : lines.pop();
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i];
+      if (line === '') flush();
+      else if (line.indexOf('data:') === 0) data.push(line.slice(line.charAt(5) === ' ' ? 6 : 5));
+    }
+    if (r.done) { flush(); return; }
+  }
+}
+
+/* One streaming call to one model. */
+async function geminiOnce(o) {
+  var ctl = new AbortController();
+  var timedOut = false, timer = 0;
+  function arm(ms) { clearTimeout(timer); timer = setTimeout(function () { timedOut = true; ctl.abort(); }, ms); }
+  function onAbort() { ctl.abort(); }
+  if (o.signal) {
+    if (o.signal.aborted) ctl.abort();
+    else o.signal.addEventListener('abort', onAbort);
+  }
+  var body = { contents: o.contents, generationConfig: { maxOutputTokens: 2048 } };
+  if (o.system) body.systemInstruction = { parts: [{ text: o.system }] };
+  if (o.thinking) body.generationConfig.thinkingConfig = { thinkingLevel: 'low' };
+  if (o.ground) body.tools = [{ google_search: {} }];
+  var out = { text: '', sources: [], searchHtml: '', model: o.model, finish: '', blocked: '' };
+  var seen = {};
+  arm(o.firstByteMs || 40000);
+  try {
+    var res = await fetch(GEMINI_BASE + '/models/' + o.model + ':streamGenerateContent?alt=sse', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': o.key },
+      body: JSON.stringify(body),
+      signal: ctl.signal
+    });
+    if (!res.ok) {
+      var msg = '';
+      try { var j = await res.json(); msg = (j.error && j.error.message) || ''; } catch (e) {}
+      throw ApiError(res.status, msg);
+    }
+    await readSSE(res.body, function (d) {
+      if (d.error) throw ApiError(d.error.code || 500, d.error.message);
+      if (d.promptFeedback && d.promptFeedback.blockReason) out.blocked = d.promptFeedback.blockReason;
+      var c = d.candidates && d.candidates[0];
+      if (!c) return;
+      var parts = (c.content && c.content.parts) || [];
+      var added = false;
+      for (var i = 0; i < parts.length; i++) {
+        var p = parts[i];
+        if (typeof p.text === 'string' && p.text && !p.thought) { out.text += p.text; added = true; }
+      }
+      if (added && o.onText) o.onText(out.text);
+      var gm = c.groundingMetadata;
+      if (gm) {
+        var chunks = gm.groundingChunks || [];
+        for (var k = 0; k < chunks.length; k++) {
+          var w = chunks[k].web;
+          if (w && w.uri && !seen[w.uri]) { seen[w.uri] = 1; out.sources.push({ title: w.title || w.uri, url: w.uri }); }
+        }
+        if (gm.searchEntryPoint && gm.searchEntryPoint.renderedContent) out.searchHtml = gm.searchEntryPoint.renderedContent;
+      }
+      if (c.finishReason) out.finish = c.finishReason;
+    }, function () { arm(o.idleMs || 30000); });
+    return out;
+  } catch (e) {
+    if (timedOut) throw ApiError('timeout', 'The answer took too long.');
+    throw e;
+  } finally {
+    clearTimeout(timer);
+    if (o.signal) o.signal.removeEventListener('abort', onAbort);
+    ctl.abort(); /* stops any stream that is still open */
+  }
+}
+
+/* Asks Gemini. Tries the next model when one is busy or over its limit.
+   Turns off live Google Search when the key cannot use it. */
+async function askGemini(o) {
+  var ground = !!o.ground, groundFailed = false, lastErr = null;
+  for (var m = 0; m < MODELS.length; m++) {
+    var thinking = true;
+    for (var attempt = 0; attempt < 3; attempt++) {
+      try {
+        var r = await geminiOnce(Object.assign({}, o, { model: MODELS[m], thinking: thinking, ground: ground }));
+        r.groundFailed = groundFailed;
+        return r;
+      } catch (e) {
+        if (e.name !== 'ApiError') throw e; /* stopped by the user, offline, or a broken reply */
+        lastErr = e;
+        if (e.status === 400 && thinking && /thinking/i.test(e.message)) { thinking = false; continue; }
+        if (ground && (e.status === 429 || e.status === 400 || e.status === 403)) { ground = false; groundFailed = true; continue; }
+        break;
+      }
+    }
+    if (RETRYABLE.indexOf(lastErr.status) < 0) throw lastErr;
+  }
+  throw lastErr;
+}
+
+async function testKey(key, signal) {
+  var res = await fetch(GEMINI_BASE + '/models?pageSize=1', { headers: { 'x-goog-api-key': key }, signal: signal });
+  if (!res.ok) {
+    var msg = '';
+    try { var j = await res.json(); msg = (j.error && j.error.message) || ''; } catch (e) {}
+    throw ApiError(res.status, msg);
+  }
+  return true;
+}
+
+async function searchWikipedia(q, signal) {
+  var p = new URLSearchParams({
+    action: 'query', generator: 'search', gsrsearch: q, gsrlimit: '5',
+    prop: 'extracts|info', exintro: '1', explaintext: '1', exlimit: '5', exchars: '1200',
+    inprop: 'url', redirects: '1', format: 'json', formatversion: '2', origin: '*'
+  });
+  var res = await fetch('https://en.wikipedia.org/w/api.php?' + p.toString(), { signal: signal });
+  if (!res.ok) throw ApiError(res.status, 'Wikipedia error');
+  var j = await res.json();
+  var pages = ((j.query && j.query.pages) || []).slice().sort(function (a, b) { return a.index - b.index; });
+  return pages.map(function (pg) {
+    return {
+      title: pg.title,
+      url: pg.fullurl || ('https://en.wikipedia.org/wiki/' + encodeURIComponent(pg.title.replace(/ /g, '_'))),
+      text: (pg.extract || '').trim()
+    };
+  });
+}
+
+function systemPrompt(now) {
+  var d = now || new Date();
+  return [
+    'You are the AI answer box at the top of a search page. Today is ' + d.toDateString() + '.',
+    'Rules:',
+    '- Give the direct answer in the first sentence. Put the key fact in **bold**. No intro, do not repeat the question, no filler.',
+    '- Then add at most 4 short bullet points with the most useful details, only if they help. Use simple words.',
+    '- Keep it under 150 words unless the user asks for more detail or for steps.',
+    '- Use the Wikipedia extracts when they are relevant. If they do not cover the question, use your own knowledge.',
+    '- If the question needs very recent information that you cannot check, say so in one short line.',
+    '- Never invent facts, numbers, quotes or links. If you do not know, say so.',
+    '- Format with Markdown: bold, bullets, numbered steps, short headings, code blocks. Use a table only to compare things.'
+  ].join('\n');
+}
+
+function buildFirstMessage(q, docs) {
+  var use = (docs || []).filter(function (d) { return d.text; }).slice(0, 3);
+  if (!use.length) return q;
+  return 'Search: ' + q + '\n\nWikipedia extracts (use only if relevant):\n' +
+    use.map(function (d, i) { return '[' + (i + 1) + '] ' + d.title + ': ' + d.text; }).join('\n\n');
+}
+
+/* ---- Safe Markdown to HTML. All text is escaped first, so model output can never inject HTML. ---- */
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
+}
+function inline(s) {
+  var codes = [];
+  s = s.replace(/`([^`\n]+)`/g, function (_, c) { codes.push(c); return '\u0000' + (codes.length - 1) + '\u0000'; });
+  s = esc(s);
+  s = s.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  s = s.replace(/\*\*(\S(?:[^*\n]*?\S)?)\*\*/g, '<strong>$1</strong>').replace(/__(\S(?:[^_\n]*?\S)?)__/g, '<strong>$1</strong>');
+  s = s.replace(/(^|[^*\w])\*(\S(?:[^*\n]*?\S)?)\*(?!\*)/g, '$1<em>$2</em>');
+  s = s.replace(/(^|[^_\w])_(\S(?:[^_\n]*?\S)?)_(?!\w)/g, '$1<em>$2</em>');
+  s = s.replace(/\u0000(\d+)\u0000/g, function (_, i) { return '<code>' + esc(codes[+i]) + '</code>'; });
+  return s;
+}
+var LIST_RE = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/;
+function renderList(lines, i) {
+  var items = [];
+  while (i < lines.length) {
+    var m = LIST_RE.exec(lines[i]);
+    if (m) { items.push({ ind: m[1].replace(/\t/g, '    ').length, ord: /\d/.test(m[2]), text: m[3] }); i++; continue; }
+    if (items.length && /^\s+\S/.test(lines[i])) { items[items.length - 1].text += ' ' + lines[i].trim(); i++; continue; }
+    if (items.length && !lines[i].trim() && i + 1 < lines.length && LIST_RE.test(lines[i + 1])) { i++; continue; }
+    break;
+  }
+  var html = '', stack = [];
+  for (var k = 0; k < items.length; k++) {
+    var it = items[k], tag = it.ord ? 'ol' : 'ul';
+    if (!stack.length || it.ind > stack[stack.length - 1].ind) {
+      html += '<' + tag + '>';
+      stack.push({ ind: it.ind, tag: tag });
+    } else {
+      while (stack.length > 1 && it.ind < stack[stack.length - 1].ind) html += '</li></' + stack.pop().tag + '>';
+      html += '</li>';
+      var top = stack[stack.length - 1];
+      if (top.tag !== tag) { html += '</' + top.tag + '><' + tag + '>'; top.tag = tag; }
+    }
+    html += '<li>' + inline(it.text);
+  }
+  while (stack.length) html += '</li></' + stack.pop().tag + '>';
+  return [html, i];
+}
+function renderTable(lines, i) {
+  function row(l) { return l.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(function (c) { return c.trim(); }); }
+  var head = row(lines[i]);
+  i += 2;
+  var body = [];
+  while (i < lines.length && /^\s*\|/.test(lines[i])) body.push(row(lines[i++]));
+  var html = '<div class="tbl"><table><thead><tr>' + head.map(function (c) { return '<th>' + inline(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+    body.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + inline(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+  return [html, i];
+}
+function md(src) {
+  var lines = String(src).replace(/\r/g, '').split('\n');
+  var html = '', para = [], i = 0, m, r;
+  function flush() { if (para.length) { html += '<p>' + inline(para.join(' ')) + '</p>'; para = []; } }
+  while (i < lines.length) {
+    var line = lines[i];
+    if (/^\s*```/.test(line)) {
+      flush();
+      var code = [];
+      i++;
+      while (i < lines.length && !/^\s*```/.test(lines[i])) code.push(lines[i++]);
+      i++;
+      html += '<pre><code>' + esc(code.join('\n')) + '</code></pre>';
+      continue;
+    }
+    if (!line.trim()) { flush(); i++; continue; }
+    if ((m = /^\s*(#{1,6})\s+(.*)$/.exec(line))) {
+      flush();
+      var lv = Math.min(m[1].length + 2, 6);
+      html += '<h' + lv + '>' + inline(m[2].replace(/\s#+\s*$/, '')) + '</h' + lv + '>';
+      i++;
+      continue;
+    }
+    if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)) { flush(); html += '<hr>'; i++; continue; }
+    if (LIST_RE.test(line)) { flush(); r = renderList(lines, i); html += r[0]; i = r[1]; continue; }
+    if (/^\s*\|.*\|\s*$/.test(line) && i + 1 < lines.length && /^\s*\|?\s*:?-{3,}/.test(lines[i + 1])) { flush(); r = renderTable(lines, i); html += r[0]; i = r[1]; continue; }
+    if (/^\s*>/.test(line)) {
+      flush();
+      var q = [];
+      while (i < lines.length && /^\s*>/.test(lines[i])) q.push(lines[i++].replace(/^\s*>\s?/, ''));
+      html += '<blockquote>' + inline(q.join(' ')) + '</blockquote>';
+      continue;
+    }
+    para.push(line.trim());
+    i++;
+  }
+  flush();
+  return html;
+}
+
+/* ---- Instant answers (no AI, no network) ---- */
+function fmtNum(n, digits) {
+  if (!isFinite(n)) return null;
+  if (n === 0) return '0';
+  var a = Math.abs(n);
+  if (a >= 1e15 || a < 1e-6) return n.toExponential(6).replace(/\.?0+e/, 'e').replace('e+', 'e');
+  return Number(n.toPrecision(digits || 10)).toLocaleString('en-US', { maximumFractionDigits: 10 });
+}
+
+var CALC_FN = { sqrt: Math.sqrt, cbrt: Math.cbrt, sin: Math.sin, cos: Math.cos, tan: Math.tan, asin: Math.asin, acos: Math.acos, atan: Math.atan, log: Math.log10, ln: Math.log, abs: Math.abs, round: Math.round, floor: Math.floor, ceil: Math.ceil, exp: Math.exp };
+var CALC_CONST = { pi: Math.PI, e: Math.E };
+var CALC_WORDS = ['mod', 'deg'].concat(Object.keys(CALC_FN), Object.keys(CALC_CONST));
+
+/* Returns a number, or null when the text is not a math expression. Never uses eval. */
+function calc(src) {
+  var s = String(src).toLowerCase()
+    .replace(/(\d),(?=\d{3}(?!\d))/g, '$1')
+    .replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/\*\*/g, '^').replace(/π/g, 'pi').replace(/°/g, 'deg')
+    .replace(/(\d|\))\s*x\s*(?=[\d.(])/g, '$1*');
+  var toks = [], re = /\s*(?:(\d+\.?\d*(?:e[+-]?\d+)?|\.\d+)|([a-z]+)|([-+*/^()!%]))/y, mt;
+  re.lastIndex = 0;
+  while (re.lastIndex < s.length) {
+    var start = re.lastIndex;
+    mt = re.exec(s);
+    if (!mt) { if (/^\s*$/.test(s.slice(start))) break; return null; }
+    if (mt[1] !== undefined) toks.push(parseFloat(mt[1]));
+    else if (mt[2] !== undefined) { if (CALC_WORDS.indexOf(mt[2]) < 0) return null; toks.push(mt[2]); }
+    else toks.push(mt[3]);
+  }
+  var hasNum = toks.some(function (t) { return typeof t === 'number'; });
+  var hasOp = toks.some(function (t) { return typeof t === 'string' && t !== '(' && t !== ')' && !(t in CALC_CONST); });
+  if (!hasNum || !hasOp) return null;
+  if (toks.length === 2 && (toks[0] === '-' || toks[0] === '+')) return null;
+  var i = 0;
+  function peek() { return toks[i]; }
+  function isFn(t) { return typeof t === 'string' && Object.prototype.hasOwnProperty.call(CALC_FN, t); }
+  function isConst(t) { return typeof t === 'string' && Object.prototype.hasOwnProperty.call(CALC_CONST, t); }
+  function startsPrimary(t) { return typeof t === 'number' || t === '(' || isFn(t) || isConst(t); }
+  function fact(v) {
+    if (v < 0 || v > 170 || Math.floor(v) !== v) throw 0;
+    var f = 1;
+    for (var k = 2; k <= v; k++) f *= k;
+    return f;
+  }
+  function expr() {
+    var v = term();
+    for (;;) {
+      if (peek() === '+') { i++; v += term(); }
+      else if (peek() === '-') { i++; v -= term(); }
+      else return v;
+    }
+  }
+  function term() {
+    var v = unary();
+    for (;;) {
+      var t = peek();
+      if (t === '*') { i++; v *= unary(); }
+      else if (t === '/') { i++; v /= unary(); }
+      else if (t === 'mod') { i++; var d = unary(); v = ((v % d) + d) % d; }
+      else if (startsPrimary(t)) v *= unary();
+      else return v;
+    }
+  }
+  function unary() {
+    if (peek() === '-') { i++; return -unary(); }
+    if (peek() === '+') { i++; return unary(); }
+    return power();
+  }
+  function power() {
+    var b = postfix();
+    if (peek() === '^') { i++; return Math.pow(b, unary()); }
+    return b;
+  }
+  function postfix() {
+    var v = primary();
+    for (;;) {
+      var t = peek();
+      if (t === '!') { i++; v = fact(v); }
+      else if (t === '%') { i++; v /= 100; }
+      else if (t === 'deg') { i++; v *= Math.PI / 180; }
+      else return v;
+    }
+  }
+  function primary() {
+    var t = toks[i++];
+    if (typeof t === 'number') return t;
+    if (t === '(') { var v = expr(); if (toks[i++] !== ')') throw 0; return v; }
+    if (isConst(t)) return CALC_CONST[t];
+    if (isFn(t)) return CALC_FN[t](peek() === '(' ? primary() : postfix());
+    throw 0;
+  }
+  try {
+    var v = expr();
+    if (i !== toks.length || !isFinite(v)) return null;
+    return v;
+  } catch (e) { return null; }
+}
+
+var UNITS = {};
+function defUnit(cat, f, one, many, aliases) {
+  var u = { cat: cat, f: f, one: one, many: many };
+  [one, many].concat(aliases).forEach(function (a) { UNITS[a] = u; });
+}
+defUnit('length', 0.001, 'millimeter', 'millimeters', ['mm', 'millimetre', 'millimetres']);
+defUnit('length', 0.01, 'centimeter', 'centimeters', ['cm', 'centimetre', 'centimetres']);
+defUnit('length', 1, 'meter', 'meters', ['m', 'metre', 'metres']);
+defUnit('length', 1000, 'kilometer', 'kilometers', ['km', 'kilometre', 'kilometres', 'kms']);
+defUnit('length', 0.0254, 'inch', 'inches', ['in', '"']);
+defUnit('length', 0.3048, 'foot', 'feet', ['ft', "'"]);
+defUnit('length', 0.9144, 'yard', 'yards', ['yd', 'yds']);
+defUnit('length', 1609.344, 'mile', 'miles', ['mi']);
+defUnit('length', 1852, 'nautical mile', 'nautical miles', ['nmi']);
+defUnit('mass', 1e-6, 'milligram', 'milligrams', ['mg']);
+defUnit('mass', 0.001, 'gram', 'grams', ['g', 'gr']);
+defUnit('mass', 1, 'kilogram', 'kilograms', ['kg', 'kgs', 'kilo', 'kilos']);
+defUnit('mass', 1000, 'metric ton', 'metric tons', ['tonne', 'tonnes', 't']);
+defUnit('mass', 0.028349523125, 'ounce', 'ounces', ['oz']);
+defUnit('mass', 0.45359237, 'pound', 'pounds', ['lb', 'lbs']);
+defUnit('mass', 6.35029318, 'stone', 'stone', ['st', 'stones']);
+defUnit('volume', 0.001, 'milliliter', 'milliliters', ['ml', 'millilitre', 'millilitres']);
+defUnit('volume', 1, 'liter', 'liters', ['l', 'litre', 'litres']);
+defUnit('volume', 0.00492892159375, 'teaspoon', 'teaspoons', ['tsp']);
+defUnit('volume', 0.01478676478125, 'tablespoon', 'tablespoons', ['tbsp']);
+defUnit('volume', 0.0295735295625, 'fluid ounce', 'fluid ounces', ['fl oz', 'floz']);
+defUnit('volume', 0.2365882365, 'cup', 'cups', []);
+defUnit('volume', 0.473176473, 'pint', 'pints', ['pt']);
+defUnit('volume', 0.946352946, 'quart', 'quarts', ['qt']);
+defUnit('volume', 3.785411784, 'gallon', 'gallons', ['gal']);
+defUnit('volume', 1000, 'cubic meter', 'cubic meters', ['m3', 'm³']);
+defUnit('area', 1, 'square meter', 'square meters', ['m2', 'm²', 'sq m', 'sqm']);
+defUnit('area', 1e6, 'square kilometer', 'square kilometers', ['km2', 'km²', 'sq km']);
+defUnit('area', 0.09290304, 'square foot', 'square feet', ['ft2', 'ft²', 'sq ft', 'sqft']);
+defUnit('area', 2589988.110336, 'square mile', 'square miles', ['mi2', 'mi²', 'sq mi']);
+defUnit('area', 4046.8564224, 'acre', 'acres', []);
+defUnit('area', 10000, 'hectare', 'hectares', ['ha']);
+defUnit('speed', 1, 'meter per second', 'meters per second', ['m/s', 'mps']);
+defUnit('speed', 1 / 3.6, 'kilometer per hour', 'kilometers per hour', ['km/h', 'kmh', 'kph', 'kmph']);
+defUnit('speed', 0.44704, 'mile per hour', 'miles per hour', ['mph']);
+defUnit('speed', 0.514444444444, 'knot', 'knots', ['kn', 'kt']);
+defUnit('time', 0.001, 'millisecond', 'milliseconds', ['ms']);
+defUnit('time', 1, 'second', 'seconds', ['s', 'sec', 'secs']);
+defUnit('time', 60, 'minute', 'minutes', ['min', 'mins']);
+defUnit('time', 3600, 'hour', 'hours', ['h', 'hr', 'hrs']);
+defUnit('time', 86400, 'day', 'days', ['d']);
+defUnit('time', 604800, 'week', 'weeks', ['wk', 'wks']);
+defUnit('time', 31557600, 'year', 'years', ['yr', 'yrs']);
+defUnit('data', 0.125, 'bit', 'bits', []);
+defUnit('data', 1, 'byte', 'bytes', ['b']);
+defUnit('data', 1e3, 'kilobyte', 'kilobytes', ['kb']);
+defUnit('data', 1e6, 'megabyte', 'megabytes', ['mb']);
+defUnit('data', 1e9, 'gigabyte', 'gigabytes', ['gb']);
+defUnit('data', 1e12, 'terabyte', 'terabytes', ['tb']);
+defUnit('temp', 'c', 'degree Celsius', 'degrees Celsius', ['c', 'celsius', 'centigrade']);
+defUnit('temp', 'f', 'degree Fahrenheit', 'degrees Fahrenheit', ['f', 'fahrenheit']);
+defUnit('temp', 'k', 'kelvin', 'kelvin', ['k', 'kelvins']);
+
+function findUnit(s) {
+  s = s.trim().toLowerCase().replace(/\.$/, '').replace(/^(a|an|one)\s+/, '');
+  if (Object.prototype.hasOwnProperty.call(UNITS, s)) return UNITS[s];
+  var t = s.replace(/^(degrees?|deg)\s*/, '').replace(/^°\s*/, '');
+  if (t !== s && Object.prototype.hasOwnProperty.call(UNITS, t) && UNITS[t].cat === 'temp') return UNITS[t];
+  return null;
+}
+function convertUnits(v, from, to) {
+  if (from.cat !== to.cat) return null;
+  if (from.cat === 'temp') {
+    var c = from.f === 'c' ? v : from.f === 'f' ? (v - 32) * 5 / 9 : v - 273.15;
+    return to.f === 'c' ? c : to.f === 'f' ? c * 9 / 5 + 32 : c + 273.15;
+  }
+  return v * from.f / to.f;
+}
+function unitName(u, v) { return v === 1 ? u.one : u.many; }
+
+var TZ_ALIAS = {
+  'nyc': 'America/New_York', 'new york city': 'America/New_York', 'la': 'America/Los_Angeles', 'san francisco': 'America/Los_Angeles',
+  'seattle': 'America/Los_Angeles', 'california': 'America/Los_Angeles', 'texas': 'America/Chicago', 'florida': 'America/New_York',
+  'washington dc': 'America/New_York', 'boston': 'America/New_York', 'miami': 'America/New_York', 'atlanta': 'America/New_York',
+  'dallas': 'America/Chicago', 'houston': 'America/Chicago', 'las vegas': 'America/Los_Angeles', 'hawaii': 'Pacific/Honolulu',
+  'alaska': 'America/Anchorage', 'canada': 'America/Toronto', 'montreal': 'America/Toronto', 'mexico': 'America/Mexico_City',
+  'brazil': 'America/Sao_Paulo', 'rio': 'America/Sao_Paulo', 'uk': 'Europe/London', 'england': 'Europe/London', 'scotland': 'Europe/London',
+  'ireland': 'Europe/Dublin', 'france': 'Europe/Paris', 'germany': 'Europe/Berlin', 'spain': 'Europe/Madrid', 'italy': 'Europe/Rome',
+  'netherlands': 'Europe/Amsterdam', 'poland': 'Europe/Warsaw', 'russia': 'Europe/Moscow', 'turkey': 'Europe/Istanbul', 'egypt': 'Africa/Cairo',
+  'india': 'Asia/Kolkata', 'delhi': 'Asia/Kolkata', 'new delhi': 'Asia/Kolkata', 'mumbai': 'Asia/Kolkata', 'bangalore': 'Asia/Kolkata',
+  'china': 'Asia/Shanghai', 'beijing': 'Asia/Shanghai', 'japan': 'Asia/Tokyo', 'korea': 'Asia/Seoul', 'south korea': 'Asia/Seoul',
+  'philippines': 'Asia/Manila', 'vietnam': 'Asia/Ho_Chi_Minh', 'hanoi': 'Asia/Bangkok', 'thailand': 'Asia/Bangkok', 'indonesia': 'Asia/Jakarta',
+  'uae': 'Asia/Dubai', 'pakistan': 'Asia/Karachi', 'australia': 'Australia/Sydney', 'new zealand': 'Pacific/Auckland', 'nz': 'Pacific/Auckland',
+  'south africa': 'Africa/Johannesburg', 'nigeria': 'Africa/Lagos', 'kenya': 'Africa/Nairobi', 'utc': 'UTC', 'gmt': 'UTC',
+  'est': 'America/New_York', 'edt': 'America/New_York', 'cst': 'America/Chicago', 'cdt': 'America/Chicago', 'mst': 'America/Denver',
+  'pst': 'America/Los_Angeles', 'pdt': 'America/Los_Angeles', 'eastern': 'America/New_York', 'central': 'America/Chicago',
+  'mountain': 'America/Denver', 'pacific': 'America/Los_Angeles'
+};
+var ZONES = null;
+function validZone(z) { try { new Intl.DateTimeFormat('en-US', { timeZone: z }); return true; } catch (e) { return false; } }
+function findZone(place) {
+  var p = place.trim().toLowerCase().replace(/[.?!]+$/, '').replace(/^the\s+/, '');
+  if (Object.prototype.hasOwnProperty.call(TZ_ALIAS, p)) return validZone(TZ_ALIAS[p]) ? TZ_ALIAS[p] : null;
+  if (ZONES === null) { try { ZONES = Intl.supportedValuesOf('timeZone'); } catch (e) { ZONES = []; } }
+  var key = p.replace(/\s+/g, '_');
+  for (var i = 0; i < ZONES.length; i++) {
+    if (ZONES[i].split('/').pop().toLowerCase() === key) return ZONES[i];
+  }
+  return null;
+}
+function timeParts(zone, now) {
+  var d = now || new Date();
+  var o = zone ? { timeZone: zone } : {};
+  return {
+    time: d.toLocaleTimeString('en-US', Object.assign({ hour: 'numeric', minute: '2-digit' }, o)),
+    date: d.toLocaleDateString('en-US', Object.assign({ weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }, o))
+  };
+}
+
+function parseDuration(s) {
+  s = s.trim().toLowerCase();
+  if (/^\d+(\.\d+)?$/.test(s)) return Math.min(parseFloat(s) * 60, 86400) * 1000;
+  s = s.replace(/\band\b|,/g, ' ');
+  var re = /(\d+(?:\.\d+)?)\s*(hours?|hrs?|h|minutes?|mins?|m|seconds?|secs?|s)\b/g, m, total = 0;
+  while ((m = re.exec(s))) {
+    var u = m[2].charAt(0);
+    total += parseFloat(m[1]) * (u === 'h' ? 3600 : u === 'm' ? 60 : 1);
+  }
+  if (!total || s.replace(re, '').trim()) return 0;
+  return Math.min(total, 86400) * 1000;
+}
+function fmtClock(ms) {
+  var t = Math.max(0, Math.ceil(ms / 1000));
+  var h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60;
+  var two = function (n) { return (n < 10 ? '0' : '') + n; };
+  return h ? h + ':' + two(m) + ':' + two(s) : m + ':' + two(s);
+}
+
+/* Returns an instant answer object, or null. */
+function instantAnswer(q) {
+  var raw = String(q).trim();
+  var s = raw.toLowerCase().replace(/\s+/g, ' ').replace(/[?=]+$/, '').trim();
+  var m, v;
+
+  /* time and date */
+  if ((m = /^(?:what(?:'s| is)? (?:the )?)?(?:current |local )?time(?: is it)?(?: right)?(?: now)?(?: (?:in|at) (.+))?$/.exec(s)) ||
+      (m = /^what time is it(?: right now| now)?(?: (?:in|at) (.+))?$/.exec(s))) {
+    var zone = m[1] ? findZone(m[1]) : null;
+    if (m[1] && !zone) return null;
+    return { kind: 'time', zone: zone, place: m[1] ? m[1].replace(/\b\w/g, function (c) { return c.toUpperCase(); }) : '' };
+  }
+  if ((m = /^(.+?) time(?: now)?$/.exec(s)) && (v = findZone(m[1]))) {
+    return { kind: 'time', zone: v, place: m[1].replace(/\b\w/g, function (c) { return c.toUpperCase(); }) };
+  }
+  if (/^(?:what(?:'s| is) )?(?:today'?s |the |todays )?date(?: today)?$|^what day is (?:it|today)$|^today$/.test(s)) return { kind: 'date' };
+
+  /* timer */
+  if ((m = /^(?:set (?:a |an )?)?(?:timer|countdown)(?: for)? (.+)$/.exec(s)) || (m = /^(?:set (?:a |an )?)?(.+?) (?:timer|countdown)$/.exec(s))) {
+    var ms = parseDuration(m[1]);
+    if (ms > 0) return { kind: 'timer', ms: ms, label: fmtClock(ms) };
+  }
+
+  var howMany = /^how many /.test(s);
+  var t = s.replace(/^(?:what is|what's|whats|calculate|calc|compute|convert|how much is|how many|solve)\s+/, '');
+
+  /* percent of */
+  t = t.replace(/\s*percent\b/g, '%');
+  if ((m = /^(-?[\d.,]+)\s*%\s*of\s+(.+)$/.exec(t))) {
+    var base = calc(m[2]);
+    if (base === null && /^-?[\d.,]+$/.test(m[2])) base = parseFloat(m[2].replace(/,/g, ''));
+    var pct = parseFloat(m[1].replace(/,/g, ''));
+    if (base !== null && isFinite(pct)) {
+      v = pct * base / 100;
+      return { kind: 'calc', sub: raw.replace(/[?=]+$/, '').trim() + ' =', value: fmtNum(v) };
+    }
+  }
+
+  /* unit conversion */
+  if (howMany && (m = /^(.+?) (?:are )?in (?:a |an |one |1 )?(.+)$/.exec(t))) {
+    var hf = findUnit(m[2]), ht = findUnit(m[1]);
+    if (hf && ht && (v = convertUnits(1, hf, ht)) !== null) {
+      return { kind: 'unit', sub: '1 ' + hf.one + ' =', value: fmtNum(v, 6) + ' ' + unitName(ht, v) };
+    }
+  }
+  if ((m = /^(-?(?:\d[\d,]*(?:\.\d+)?|\.\d+))?\s*(.+?) (?:to|in|into|as|=) (.+)$/.exec(t))) {
+    var n = m[1] === undefined ? 1 : parseFloat(m[1].replace(/,/g, ''));
+    var from = findUnit(m[2]), to = findUnit(m[3]);
+    if (from && to && from !== to && (v = convertUnits(n, from, to)) !== null) {
+      return { kind: 'unit', sub: fmtNum(n) + ' ' + unitName(from, n) + ' =', value: fmtNum(v, 6) + ' ' + unitName(to, v) };
+    }
+  }
+
+  /* math */
+  v = calc(t);
+  if (v !== null) return { kind: 'calc', sub: t + ' =', value: fmtNum(v) };
+  return null;
+}
+
+/* Treats input like "youtube.com" or "https://x.y" as a web address. */
+var TLDS = 'com|org|net|edu|gov|mil|int|io|co|ai|app|dev|me|us|uk|ca|de|fr|jp|au|in|info|xyz|tv|gg|ly|so|fm|be|nl|es|it|ru|br|cn|ch|se|no|fi|dk|pl|nz|ie|sg|kr|eu|biz|site|online|tech|blog|news|wiki|page|art|club|shop|store|cloud|games|top|mx|ar|za|tw|hk|il|gr|pt|cz|at|ro|hu|tr|ua|id|ph|my|vn|th';
+var URL_RE = new RegExp('^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+(?:' + TLDS + ')(?::\\d{1,5})?(?:[/?#]\\S*)?$', 'i');
+function toUrl(q) {
+  var s = String(q).trim();
+  if (/\s/.test(s)) return null;
+  if (/^https?:\/\/[^\s/$.?#][^\s]*$/i.test(s)) return s;
+  if (URL_RE.test(s)) return 'https://' + s;
+  return null;
+}
+/* ==CORE-END== */
+
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var store = {
+    get: function (k, d) { try { var v = localStorage.getItem('lumen.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem('lumen.' + k, JSON.stringify(v)); } catch (e) {} },
+    del: function (k) { try { localStorage.removeItem('lumen.' + k); } catch (e) {} }
+  };
+  var ICON = {
+    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>',
+    spark: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3c.5 4 2.4 6.1 6.6 6.6C14.4 10.1 12.5 12.2 12 16.2c-.5-4-2.4-6.1-6.6-6.6C9.6 9.1 11.5 7 12 3z"/></svg>',
+    hist: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>',
+    x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
+    play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5v14l12-7z"/></svg>',
+    sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+    moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
+    auto: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>'
+  };
+
+  var input = $('#q'), form = $('#search'), suggest = $('#suggest'), hint = $('#hint'), results = $('#results');
+  var instantBox = $('#instant'), aiCard = $('#ai'), aiBody = $('#ai-body'), aiModel = $('#ai-model'), aiActions = $('#ai-actions');
+  var aiNote = $('#ai-note'), sourcesBox = $('#sources'), gsearch = $('#gsearch'), thread = $('#thread');
+  var followForm = $('#follow'), followInput = $('#fq'), web = $('#web'), webList = $('#web-list'), elsewhere = $('#elsewhere'), dock = $('#dock');
+  var dlg = $('#settings');
+
+  var state = { run: 0, ctl: null, conv: null, busy: false, ground: false, groundBlockedUntil: 0 };
+
+  /* ---------- theme ---------- */
+  var themeBtn = $('#theme');
+  var darkMQ = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+  function applyTheme() {
+    var t = store.get('theme', 'auto');
+    var dark = t === 'dark' || (t === 'auto' && darkMQ && darkMQ.matches);
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    themeBtn.innerHTML = ICON[t === 'auto' ? 'auto' : t === 'dark' ? 'moon' : 'sun'];
+    var label = 'Theme: ' + (t === 'auto' ? 'automatic' : t) + '. Click to change.';
+    themeBtn.setAttribute('aria-label', label);
+    themeBtn.title = label;
+  }
+  themeBtn.addEventListener('click', function () {
+    var order = ['auto', 'light', 'dark'];
+    store.set('theme', order[(order.indexOf(store.get('theme', 'auto')) + 1) % 3]);
+    applyTheme();
+  });
+  if (darkMQ) {
+    if (darkMQ.addEventListener) darkMQ.addEventListener('change', applyTheme);
+    else if (darkMQ.addListener) darkMQ.addListener(applyTheme);
+  }
+  applyTheme();
+
+  /* ---------- helpers ---------- */
+  function favicon(domain) {
+    var img = el('img');
+    img.alt = '';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.src = 'https://www.google.com/s2/favicons?sz=32&domain=' + encodeURIComponent(domain);
+    img.addEventListener('error', function () { img.style.visibility = 'hidden'; });
+    return img;
+  }
+  function hostOf(url) { try { return new URL(url).hostname; } catch (e) { return ''; } }
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).catch(function () { return fallbackCopy(text); });
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+  function fallbackCopy(text) {
+    var ta = el('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:-1000px;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+  }
+  function copyButton(getText) {
+    var b = el('button', 'act');
+    b.type = 'button';
+    b.innerHTML = ICON.copy + '<span>Copy</span>';
+    b.addEventListener('click', function () {
+      copyText(getText()).then(function () {
+        b.lastChild.textContent = 'Copied';
+        setTimeout(function () { b.lastChild.textContent = 'Copy'; }, 1500);
+      });
+    });
+    return b;
+  }
+  function skeleton() {
+    var s = el('div', 'skel');
+    s.setAttribute('aria-label', 'Loading answer');
+    s.append(el('i'), el('i'), el('i'));
+    return s;
+  }
+  function errorMessage(e) {
+    if (!navigator.onLine) return 'You are offline. Connect to the internet and try again.';
+    if (e && e.name === 'ApiError') {
+      var msg = e.message || '';
+      if (e.status === 400 && /api key|api_key/i.test(msg)) return 'Your API key does not work. Check it in Settings.';
+      if (e.status === 401 || e.status === 403) return 'Google refused this key (' + e.status + '). Check the key in Settings. A school account can block it.';
+      if (e.status === 429) return 'You reached the free limit for now. Wait a minute, then try again.';
+      if (e.status === 'timeout') return 'Gemini took too long to answer. Try again.';
+      if (e.status >= 500) return 'Gemini is having problems right now. Try again soon.';
+      return 'Gemini error ' + e.status + (msg ? ': ' + msg : '');
+    }
+    return 'Could not reach Gemini. Your network may block it.';
+  }
+
+  /* ---------- history + suggestions ---------- */
+  function getHistory() { var h = store.get('history', []); return Array.isArray(h) ? h : []; }
+  function addHistory(q) {
+    if (!store.get('saveHist', true)) return;
+    var low = q.toLowerCase();
+    var h = getHistory().filter(function (x) { return String(x).toLowerCase() !== low; });
+    h.unshift(q);
+    store.set('history', h.slice(0, 30));
+  }
+  function removeHistory(q) { store.set('history', getHistory().filter(function (x) { return x !== q; })); }
+
+  var sugItems = [], sugActive = -1;
+  function showSuggest() {
+    var v = input.value.trim().toLowerCase();
+    var h = getHistory();
+    sugItems = (v ? h.filter(function (x) { var l = String(x).toLowerCase(); return l.indexOf(v) >= 0 && l !== v; }) : h).slice(0, 8);
+    sugActive = -1;
+    suggest.replaceChildren();
+    if (!sugItems.length || document.activeElement !== input) { hideSuggest(); return; }
+    sugItems.forEach(function (text, i) {
+      var li = el('li');
+      li.id = 'sug-' + i;
+      li.setAttribute('role', 'option');
+      li.insertAdjacentHTML('beforeend', ICON.hist);
+      li.append(el('span', null, text));
+      var del = el('button', 'icon-btn del');
+      del.type = 'button';
+      del.tabIndex = -1;
+      del.innerHTML = ICON.x;
+      del.setAttribute('aria-label', 'Remove ' + text + ' from history');
+      del.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      del.addEventListener('click', function (e) { e.stopPropagation(); removeHistory(text); showSuggest(); });
+      li.append(del);
+      li.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      li.addEventListener('click', function () { go(text); });
+      suggest.append(li);
+    });
+    suggest.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+  }
+  function hideSuggest() {
+    suggest.hidden = true;
+    sugActive = -1;
+    input.setAttribute('aria-expanded', 'false');
+    input.removeAttribute('aria-activedescendant');
+  }
+  function markActive() {
+    var lis = suggest.children;
+    for (var i = 0; i < lis.length; i++) lis[i].classList.toggle('on', i === sugActive);
+    if (sugActive >= 0) input.setAttribute('aria-activedescendant', 'sug-' + sugActive);
+    else input.removeAttribute('aria-activedescendant');
+  }
+  input.addEventListener('focus', showSuggest);
+  input.addEventListener('click', function () { if (suggest.hidden) showSuggest(); });
+  input.addEventListener('input', showSuggest);
+  input.addEventListener('blur', hideSuggest);
+  input.addEventListener('keydown', function (e) {
+    if (suggest.hidden) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); sugActive = (sugActive + 1) % sugItems.length; markActive(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); sugActive = sugActive <= 0 ? sugItems.length - 1 : sugActive - 1; markActive(); }
+    else if (e.key === 'Enter' && sugActive >= 0) { e.preventDefault(); go(sugItems[sugActive]); }
+    else if (e.key === 'Escape') { e.preventDefault(); hideSuggest(); }
+  });
+
+  /* ---------- routing ---------- */
+  function currentQuery() {
+    var h = location.hash;
+    if (h.indexOf('#q=') !== 0) return '';
+    try { return decodeURIComponent(h.slice(3)).trim(); } catch (e) { return ''; }
+  }
+  function go(q, opts) {
+    q = String(q).trim();
+    hideSuggest();
+    if (!q) return;
+    var url = toUrl(q);
+    if (url) { addHistory(q); input.blur(); window.open(url, '_blank', 'noopener'); return; }
+    var h = '#q=' + encodeURIComponent(q);
+    if (location.hash === h) run(q, opts || {});
+    else { state.nextOpts = opts || null; location.hash = h; }
+  }
+  function route() {
+    var q = currentQuery();
+    var opts = state.nextOpts || {};
+    state.nextOpts = null;
+    if (q) run(q, opts); else showHome();
+  }
+  window.addEventListener('hashchange', route);
+  form.addEventListener('submit', function (e) { e.preventDefault(); go(input.value); });
+
+  function stopRun() {
+    state.run++;
+    if (state.ctl) state.ctl.abort();
+    state.ctl = null;
+    state.conv = null;
+    stopClock();
+    setBusy(false);
+  }
+  function showHome() {
+    stopRun();
+    document.body.classList.add('home');
+    results.hidden = true;
+    input.value = '';
+    document.title = 'Lumen';
+    renderHint();
+    input.focus();
+  }
+  function renderHint() {
+    hint.replaceChildren();
+    if (!store.get('key', '')) {
+      var p = el('p', 'small');
+      p.append('Add your free Gemini API key to get AI answers. ');
+      var b = el('button', 'link-btn', 'Open Settings');
+      b.type = 'button';
+      b.addEventListener('click', openSettings);
+      p.append(b);
+      hint.append(p);
+    }
+    var tips = el('div', 'tips');
+    ['why is the sky blue', '15% of 80', '5 km to miles', 'time in Tokyo', 'timer 5 min'].forEach(function (t) {
+      var c = el('button', 'chip', t);
+      c.type = 'button';
+      c.addEventListener('click', function () { go(t); });
+      tips.append(c);
+    });
+    hint.append(tips);
+  }
+
+  /* ---------- search ---------- */
+  var ENGINES = [
+    ['Google', 'https://www.google.com/search?q='],
+    ['Images', 'https://www.google.com/search?udm=2&q='],
+    ['YouTube', 'https://www.youtube.com/results?search_query='],
+    ['DuckDuckGo', 'https://duckduckgo.com/?q='],
+    ['Bing', 'https://www.bing.com/search?q='],
+    ['Wikipedia', 'https://en.wikipedia.org/w/index.php?search=']
+  ];
+  function renderElsewhere(q) {
+    elsewhere.replaceChildren(el('span', null, 'Search on'));
+    ENGINES.forEach(function (en) {
+      var a = el('a', 'chip', en[0]);
+      a.href = en[1] + encodeURIComponent(q);
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      elsewhere.append(a);
+    });
+  }
+  function resetResults() {
+    instantBox.replaceChildren();
+    aiCard.hidden = true;
+    aiBody.replaceChildren();
+    aiModel.textContent = '';
+    aiActions.replaceChildren();
+    aiNote.hidden = true;
+    aiNote.textContent = '';
+    sourcesBox.hidden = true;
+    sourcesBox.replaceChildren();
+    gsearch.replaceChildren();
+    thread.replaceChildren();
+    followForm.hidden = true;
+    followInput.value = '';
+    web.hidden = true;
+    webList.replaceChildren();
+  }
+
+  async function run(q, opts) {
+    stopRun();
+    var id = state.run;
+    var ctl = state.ctl = new AbortController();
+    document.body.classList.remove('home');
+    results.hidden = false;
+    input.value = q;
+    input.blur();
+    document.title = q + ' - Lumen';
+    addHistory(q);
+    window.scrollTo(0, 0);
+    resetResults();
+    renderElsewhere(q);
+
+    var inst = opts.forceAI ? null : instantAnswer(q);
+    if (inst) { renderInstant(inst, q); return; }
+
+    var wikiFetch = searchWikipedia(q, ctl.signal).catch(function () { return []; });
+    wikiFetch.then(function (docs) { if (id === state.run) renderWeb(docs); });
+
+    var key = store.get('key', '');
+    aiCard.hidden = false;
+    if (!key) { renderNoKey(); return; }
+    aiBody.replaceChildren(skeleton());
+    var docs = await Promise.race([wikiFetch, new Promise(function (r) { setTimeout(function () { r([]); }, 3000); })]);
+    if (id !== state.run) return;
+    var contents = [{ role: 'user', parts: [{ text: buildFirstMessage(q, docs) }] }];
+    state.ground = !!store.get('ground', false) && Date.now() > state.groundBlockedUntil;
+    var r = await answer(contents, aiBody, { id: id, signal: ctl.signal, retry: function () { run(q, opts); } });
+    if (!r || id !== state.run) return;
+    state.conv = contents.concat([{ role: 'model', parts: [{ text: r.text }] }]);
+    aiModel.textContent = r.model;
+    aiActions.replaceChildren(copyButton(function () { return aiBody.innerText; }));
+    var used = docs.filter(function (d) { return d.text; }).slice(0, 3);
+    renderSources(r.sources.length ? r.sources : used.map(function (d) { return { title: d.title, url: d.url, domain: 'en.wikipedia.org' }; }));
+    if (r.searchHtml) gsearch.append(searchWidget(r.searchHtml));
+    if (r.groundFailed) {
+      state.ground = false;
+      state.groundBlockedUntil = Date.now() + 3600000; /* do not try again for 1 hour */
+      showNote('Live Google Search did not work with this key, so Wikipedia was used. Google Search needs billing turned on for the key.');
+    }
+    if (r.finish === 'MAX_TOKENS') showNote('The answer was cut short. Ask a follow-up to get the rest.');
+    followForm.hidden = false;
+  }
+
+  function showNote(text) {
+    aiNote.textContent = aiNote.textContent ? aiNote.textContent + ' ' + text : text;
+    aiNote.hidden = false;
+  }
+
+  function setBusy(b) {
+    state.busy = b;
+    followInput.disabled = b;
+    aiCard.setAttribute('aria-busy', b ? 'true' : 'false');
+  }
+
+  /* Streams one answer into box. Returns the result, or null on error/stop. */
+  async function answer(contents, box, ctx) {
+    setBusy(true);
+    if (!box.firstChild) box.append(skeleton());
+    var raf = 0, latest = '';
+    function paint() { raf = 0; box.innerHTML = md(latest); }
+    try {
+      var r = await askGemini({
+        key: store.get('key', ''), contents: contents, system: systemPrompt(), ground: state.ground, signal: ctx.signal,
+        onText: function (t) { if (ctx.id !== state.run) return; latest = t; if (!raf) raf = requestAnimationFrame(paint); }
+      });
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      if (ctx.id !== state.run) return null;
+      r.text = r.text.trim();
+      if (!r.text) {
+        box.replaceChildren(el('p', 'muted', r.blocked || r.finish === 'SAFETY' ? 'There is no AI answer for this search.' : 'No answer came back. Try again.'));
+        return null;
+      }
+      box.innerHTML = md(r.text);
+      return r;
+    } catch (e) {
+      if (raf) cancelAnimationFrame(raf);
+      if ((e && e.name === 'AbortError') || ctx.id !== state.run) return null;
+      var wrap = el('div', 'err');
+      wrap.append(el('p', null, errorMessage(e)));
+      var b = el('button', 'btn ghost', 'Try again');
+      b.type = 'button';
+      b.addEventListener('click', ctx.retry);
+      wrap.append(b);
+      if (e && e.name === 'ApiError' && (e.status === 400 || e.status === 401 || e.status === 403)) {
+        var s = el('button', 'btn ghost', 'Open Settings');
+        s.type = 'button';
+        s.style.marginLeft = '8px';
+        s.addEventListener('click', openSettings);
+        wrap.append(s);
+      }
+      box.replaceChildren(wrap);
+      return null;
+    } finally {
+      if (ctx.id === state.run) setBusy(false);
+    }
+  }
+
+  function renderNoKey() {
+    var p = el('p');
+    p.append('Add your free Gemini API key to get an AI answer here. ');
+    var b = el('button', 'link-btn', 'Open Settings');
+    b.type = 'button';
+    b.addEventListener('click', openSettings);
+    p.append(b);
+    aiBody.replaceChildren(p);
+  }
+
+  function renderSources(list) {
+    sourcesBox.replaceChildren();
+    if (!list.length) { sourcesBox.hidden = true; return; }
+    list.forEach(function (s) {
+      var a = el('a', 'chip');
+      a.href = s.url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.title = s.title;
+      var domain = s.domain || (/^[\w.-]+\.[a-z]{2,}$/i.test(s.title) ? s.title : hostOf(s.url));
+      a.append(favicon(domain), el('span', null, s.title));
+      sourcesBox.append(a);
+    });
+    sourcesBox.hidden = false;
+  }
+
+  /* Google requires apps to show its search suggestions widget with grounded answers.
+     It goes in a shadow root so its CSS cannot change the page. Scripts and event attributes are removed. */
+  function searchWidget(html) {
+    var host = el('div');
+    var root = host.attachShadow({ mode: 'open' });
+    var doc = new DOMParser().parseFromString(html, 'text/html');
+    doc.querySelectorAll('script,iframe,object,embed,link,meta,base,form').forEach(function (n) { n.remove(); });
+    doc.querySelectorAll('*').forEach(function (n) {
+      for (var i = n.attributes.length - 1; i >= 0; i--) {
+        var a = n.attributes[i];
+        if (/^on/i.test(a.name) || (/^(href|src|xlink:href)$/i.test(a.name) && /^\s*javascript:/i.test(a.value))) n.removeAttribute(a.name);
+      }
+    });
+    doc.querySelectorAll('style').forEach(function (s) { root.append(s); });
+    while (doc.body.firstChild) root.append(doc.body.firstChild);
+    root.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href]');
+      if (a) { e.preventDefault(); window.open(a.href, '_blank', 'noopener'); }
+    });
+    return host;
+  }
+
+  function renderWeb(docs) {
+    webList.replaceChildren();
+    if (!docs.length) { web.hidden = true; return; }
+    docs.forEach(function (d) {
+      var li = el('li');
+      var a = el('a');
+      a.href = d.url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      var site = el('div', 'site');
+      var path = (d.url.split('/wiki/')[1] || '').replace(/_/g, ' ');
+      try { path = decodeURIComponent(path); } catch (e) {}
+      site.append(favicon('en.wikipedia.org'), el('span', null, 'en.wikipedia.org › wiki › ' + path));
+      a.append(site, el('h3', null, d.title));
+      li.append(a);
+      if (d.text) {
+        var snip = d.text.replace(/\s+/g, ' ');
+        if (snip.length > 230) snip = snip.slice(0, 230).replace(/\s+\S*$/, '') + '…';
+        li.append(el('p', null, snip));
+      }
+      webList.append(li);
+    });
+    web.hidden = false;
+  }
+
+  /* ---------- follow-up questions ---------- */
+  followForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var text = followInput.value.trim();
+    if (!text || !state.conv || state.busy) return;
+    followInput.value = '';
+    followUp(text);
+  });
+  async function followUp(text) {
+    var id = state.run;
+    var qEl = el('div', 'fq', text);
+    var wrap = el('div', 'fa-wrap');
+    var aEl = el('div', 'md');
+    wrap.append(aEl);
+    thread.append(qEl, wrap);
+    qEl.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    var contents = state.conv.concat([{ role: 'user', parts: [{ text: text }] }]);
+    var r = await answer(contents, aEl, {
+      id: id, signal: state.ctl && state.ctl.signal,
+      retry: function () { qEl.remove(); wrap.remove(); followUp(text); }
+    });
+    if (!r || id !== state.run) return;
+    state.conv = contents.concat([{ role: 'model', parts: [{ text: r.text }] }]);
+    wrap.append(copyButton(function () { return aEl.innerText; }));
+    if (r.sources.length) {
+      var add = r.sources.filter(function (s) {
+        return !Array.prototype.some.call(sourcesBox.querySelectorAll('a'), function (a) { return a.href === s.url; });
+      });
+      if (add.length) {
+        var old = Array.prototype.map.call(sourcesBox.querySelectorAll('a'), function (a) { return { title: a.title, url: a.href }; });
+        renderSources(old.concat(add));
+      }
+    }
+    if (r.groundFailed) { state.ground = false; state.groundBlockedUntil = Date.now() + 3600000; }
+    followInput.focus();
+  }
+
+  /* ---------- instant answers ---------- */
+  var clockTimer = 0;
+  function stopClock() { clearTimeout(clockTimer); clockTimer = 0; }
+  function askAiButton(q) {
+    var b = el('button', 'act');
+    b.type = 'button';
+    b.innerHTML = ICON.spark + '<span>Ask AI instead</span>';
+    b.addEventListener('click', function () { run(q, { forceAI: true }); });
+    return b;
+  }
+  function renderInstant(r, q) {
+    var card = el('div', 'card instant');
+    var sub = el('div', 'i-sub');
+    var val = el('div', 'i-val');
+    var extra = el('div', 'i-extra small muted');
+    card.append(sub, val, extra);
+    if (r.kind === 'time' || r.kind === 'date') {
+      var tick = function () {
+        var p = timeParts(r.zone);
+        if (r.kind === 'time') {
+          sub.textContent = r.place ? 'Time in ' + r.place : 'Your local time';
+          val.textContent = p.time;
+          extra.textContent = p.date + (r.zone ? ' (' + r.zone.replace(/_/g, ' ') + ')' : '');
+        } else {
+          sub.textContent = "Today's date";
+          val.textContent = p.date;
+          extra.textContent = p.time;
+        }
+        clockTimer = setTimeout(tick, 60000 - Date.now() % 60000 + 50);
+      };
+      tick();
+    } else if (r.kind === 'timer') {
+      addTimer(r.ms, r.label);
+      sub.textContent = 'Timer started';
+      val.textContent = r.label;
+      extra.textContent = 'The timer runs in the corner of the page, also when you search again. Keep this tab open.';
+    } else {
+      sub.textContent = r.sub;
+      val.textContent = r.value;
+    }
+    var actions = el('div', 'i-actions');
+    if (r.kind !== 'timer') actions.append(copyButton(function () { return val.textContent; }));
+    actions.append(askAiButton(q));
+    card.append(actions);
+    instantBox.append(card);
+  }
+
+  /* ---------- timers ---------- */
+  var timers = [], timerTick = 0, audioCtx = null;
+  function beep() {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      var t0 = audioCtx.currentTime + 0.05;
+      for (var k = 0; k < 3; k++) {
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain(), s = t0 + k * 0.4;
+        o.frequency.value = 880;
+        o.connect(g);
+        g.connect(audioCtx.destination);
+        g.gain.setValueAtTime(0.0001, s);
+        g.gain.exponentialRampToValueAtTime(0.3, s + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, s + 0.3);
+        o.start(s);
+        o.stop(s + 0.32);
+      }
+    } catch (e) {}
+  }
+  function updateTitle() {
+    var done = timers.some(function (t) { return t.done; });
+    var base = document.body.classList.contains('home') ? 'Lumen' : (input.value || 'Lumen') + ' - Lumen';
+    document.title = done ? "Time's up! - " + base : base;
+  }
+  function addTimer(ms, label) {
+    try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+    var t = { end: Date.now() + ms, left: ms, paused: false, done: false };
+    var box = el('div', 'timer');
+    box.setAttribute('role', 'timer');
+    var timeEl = el('span', 't-time', fmtClock(ms));
+    var labelEl = el('span', 't-label', label + ' timer');
+    var pause = el('button', 'icon-btn');
+    pause.type = 'button';
+    pause.innerHTML = ICON.pause;
+    pause.setAttribute('aria-label', 'Pause timer');
+    var close = el('button', 'icon-btn');
+    close.type = 'button';
+    close.innerHTML = ICON.x;
+    close.setAttribute('aria-label', 'Close timer');
+    box.append(timeEl, labelEl, pause, close);
+    t.box = box;
+    t.timeEl = timeEl;
+    t.labelEl = labelEl;
+    pause.addEventListener('click', function () {
+      if (t.done) return;
+      if (t.paused) { t.end = Date.now() + t.left; t.paused = false; pause.innerHTML = ICON.pause; pause.setAttribute('aria-label', 'Pause timer'); }
+      else { t.left = t.end - Date.now(); t.paused = true; pause.innerHTML = ICON.play; pause.setAttribute('aria-label', 'Resume timer'); }
+      tickTimers();
+    });
+    close.addEventListener('click', function () {
+      timers = timers.filter(function (x) { return x !== t; });
+      box.remove();
+      updateTitle();
+      if (!timers.length) { clearInterval(timerTick); timerTick = 0; }
+    });
+    t.pauseBtn = pause;
+    timers.push(t);
+    dock.append(box);
+    if (!timerTick) timerTick = setInterval(tickTimers, 250);
+    tickTimers();
+  }
+  function tickTimers() {
+    var now = Date.now();
+    timers.forEach(function (t) {
+      if (t.done) return;
+      var left = t.paused ? t.left : t.end - now;
+      if (left <= 0) {
+        t.done = true;
+        t.timeEl.textContent = '0:00';
+        t.labelEl.textContent = "Time's up!";
+        t.box.classList.add('done');
+        t.pauseBtn.hidden = true;
+        beep();
+        updateTitle();
+      } else {
+        var txt = fmtClock(left);
+        if (t.timeEl.textContent !== txt) t.timeEl.textContent = txt;
+      }
+    });
+    if (timers.every(function (t) { return t.done || t.paused; })) { clearInterval(timerTick); timerTick = 0; }
+    else if (!timerTick) timerTick = setInterval(tickTimers, 250);
+  }
+
+  /* ---------- settings ---------- */
+  var keyInput = $('#key'), keyStatus = $('#key-status'), groundBox = $('#ground'), histBox = $('#save-hist');
+  var keyCheck = null;
+  function setKeyStatus(text, cls) { keyStatus.textContent = text; keyStatus.className = 'small ' + (cls || ''); }
+  function openSettings() {
+    keyInput.value = store.get('key', '');
+    keyInput.type = 'password';
+    $('#key-show').textContent = 'Show';
+    groundBox.checked = !!store.get('ground', false);
+    histBox.checked = !!store.get('saveHist', true);
+    setKeyStatus(store.get('key', '') ? 'A key is saved.' : '', '');
+    $('#hist-status').textContent = '';
+    if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+    keyInput.focus();
+  }
+  function closeSettings() {
+    if (keyCheck) { keyCheck.abort(); keyCheck = null; }
+    if (typeof dlg.close === 'function') dlg.close(); else dlg.removeAttribute('open');
+  }
+  $('#open-settings').addEventListener('click', openSettings);
+  $('#set-done').addEventListener('click', closeSettings);
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) closeSettings(); });
+  dlg.addEventListener('close', function () { if (document.body.classList.contains('home')) renderHint(); });
+  $('#key-show').addEventListener('click', function (e) {
+    var show = keyInput.type === 'password';
+    keyInput.type = show ? 'text' : 'password';
+    e.currentTarget.textContent = show ? 'Hide' : 'Show';
+  });
+  async function saveKey() {
+    var v = keyInput.value.trim();
+    if (!v) { setKeyStatus('Paste a key first.', 'bad'); return; }
+    if (keyCheck) keyCheck.abort();
+    var ctl = keyCheck = new AbortController();
+    setKeyStatus('Checking the key…', '');
+    try {
+      await testKey(v, ctl.signal);
+      store.set('key', v);
+      setKeyStatus('Saved. The key works.', 'ok');
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+      if (e && e.name === 'ApiError') setKeyStatus('This key does not work. Google said: ' + (e.message || e.status), 'bad');
+      else { store.set('key', v); setKeyStatus('Saved, but the key could not be checked (no connection).', ''); }
+    } finally {
+      if (keyCheck === ctl) keyCheck = null;
+    }
+  }
+  $('#key-save').addEventListener('click', saveKey);
+  keyInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); saveKey(); } });
+  $('#key-remove').addEventListener('click', function () {
+    store.del('key');
+    keyInput.value = '';
+    setKeyStatus('The key is removed.', '');
+  });
+  groundBox.addEventListener('change', function () { store.set('ground', groundBox.checked); state.groundBlockedUntil = 0; });
+  histBox.addEventListener('change', function () { store.set('saveHist', histBox.checked); });
+  $('#hist-clear').addEventListener('click', function () {
+    store.set('history', []);
+    $('#hist-status').textContent = 'History cleared.';
+  });
+
+  route();
+})();
+</script>
+</body>
+</html>

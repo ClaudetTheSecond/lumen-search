@@ -1,0 +1,5 @@
+# Never commit API keys
+*.key
+.env
+key.txt
+.claude/
