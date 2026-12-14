@@ -6,9 +6,11 @@ It is one file (`index.html`). You open it from a zip, and it works on a Chromeb
 - **AI Overview** – Google Gemini gives the answer straight away, word by word, with sources.
 - **Follow-up questions** – ask more about the same answer, like a chat.
 - **Instant answers** – math, unit conversions, the time in a city, the date and timers. They need no AI and no internet.
-- **Wikipedia results** – real results under the answer, and quick links to Google, YouTube, DuckDuckGo, Bing and Wikipedia.
+- **Web results** – real web results from Tavily when you add a free Tavily key in Settings. Without it, Lumen shows Wikipedia results.
+- **Images and Videos tabs** – look at images and play videos inside Lumen. Images work without a key (Openverse and Wikimedia Commons). Videos need the Tavily key.
+- **Chat** – make an account with a username and password, add friends by exact username, and chat live. It has group chats, online and typing status, emoji reactions, replies and images.
 - **History, copy and themes** – recent searches on your device, a copy button, and light, dark or automatic mode.
-- **Fast** – no frameworks, no web fonts and no trackers. It is one file of about 75 KB.
+- **Fast** – no frameworks, no web fonts and no trackers. It is one file of about 165 KB. The chat code loads only when you open Chat.
 
 ## Use it on a Chromebook
 
@@ -19,6 +21,14 @@ It is one file (`index.html`). You open it from a zip, and it works on a Chromeb
 5. Bookmark the page (Ctrl + D), so you can open it again with one click.
 
 Tip: you can also open `index.html` straight from inside the zip. Copying the folder out of the zip first is better, because the zip view can close.
+
+## Get a free Tavily key (optional)
+
+1. Go to [app.tavily.com](https://app.tavily.com) and sign up.
+2. Copy your API key.
+3. In Lumen Settings, paste it under **Tavily API key** and click **Save key**.
+
+The free plan gives 1,000 searches a month. One search uses 1, and opening the Videos tab uses 1 more.
 
 ## Get the free AI key
 
@@ -39,6 +49,17 @@ Lumen checks the key and tells you if it works. The key stays only in this brows
 - **Privacy.** Searches go to Wikipedia, and to Google when you have a key. History stays on your device. You can turn it off or clear it in Settings.
 - **The key and local files.** Chrome lets all files opened from your computer share the same saved data. Only open HTML files that you trust in the same browser profile.
 - **AI can be wrong.** Check the sources for anything important.
+
+## Chat setup (Firebase)
+
+Chat is a friends chat with accounts. It uses Firebase Realtime Database and Firebase Authentication (email and password). The Firebase code loads only when someone opens Chat.
+
+1. In the Firebase console, create a project. Turn on **Authentication**, then **Email/Password**.
+2. Create a **Realtime Database**. Publish the rules in `database.rules.json`.
+3. Copy the web config object of the app into `FIREBASE_CONFIG` in `index.html` (near the top of the second script).
+4. If `FIREBASE_CONFIG` is `null`, Chat shows "Chat is not set up yet".
+
+The config is public. It is not a secret. The security rules protect the data.
 
 ## Things to try
 
